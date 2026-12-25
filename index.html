@@ -239,7 +239,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 
 <script>
 const W = 384;
-const VERSION = 'verze 14';
+const VERSION = 'verze 14.1';
 const SVC = 0xae30, WCH = 0xae01, NCH = 0xae02;
 const $ = id => document.getElementById(id);
 const log = m => { $('log').textContent += m + '\n'; $('log').scrollTop = 1e9; };
@@ -432,19 +432,7 @@ async function typed(f) {
     return type ? f.slice(0, f.size, type) : f;
   } catch (e) { return f; }
 }
-// Opens Android's file browser directly. A plain file field first asks "camera, video or files", so it is only the fallback.
-document.addEventListener('click', async e => {
-  if (!e.target.closest('label[for="files"]') || !window.showOpenFilePicker) return;
-  e.preventDefault();
-  let hs;
-  try {
-    hs = await showOpenFilePicker({ multiple: true, types: [{ description: 'Obrázky', accept: { 'image/*': ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp'] } }] });
-  } catch (x) { if (x.name !== 'AbortError') { log('Výběr souborů: ' + x.message); $('files').click(); } return; }
-  const got = [], bad = [];
-  for (const h of hs) { try { got.push(await h.getFile()); } catch (x) { bad.push(h.name); } }
-  await addFiles(got);
-  if (bad.length) alert('Tyhle soubory se nepovedlo otevřít:\n' + bad.join('\n'));
-});
+// Plain file field on purpose: showOpenFilePicker (version 14) opened a browser that showed no files on the user's phone
 $('files').onchange = async e => { const f = [...e.target.files]; e.target.value = ''; await addFiles(f); };
 async function addFiles(files) {
   const bad = [];
@@ -686,7 +674,7 @@ function preview() {
   pvT = setTimeout(async () => {
     const run = ++pvRun, s = settings(), paper = $('paper');
     if (!items.length) {
-      paper.innerHTML = '<label class="emptyp" for="files"><b>Přidej obrázky</b>Vyber jich klidně víc najednou. Tady uvidíš, jak vyjedou z tiskárny.</label>';
+      paper.innerHTML = '<label class="emptyp" for="files"><b>Přidej obrázky</b>Z galerie nebo ze souborů. Vyber jich klidně víc najednou. Tady uvidíš, jak vyjedou z tiskárny.</label>';
       $('paperInfo').textContent = '384 bodů · 48 mm · ' + VERSION; return;
     }
     $('paperInfo').textContent = 'Přepočítávám náhled…';
