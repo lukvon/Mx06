@@ -63,14 +63,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* thumbnails */
 .thumbs{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
-.thumb{flex:0 0 84px;scroll-snap-align:start;display:grid;gap:4px}
-.thumb .ph{position:relative;width:84px;height:84px;border-radius:12px;overflow:hidden;background:var(--surface2)}
+.thumb{flex:0 0 108px;scroll-snap-align:start;display:grid;gap:4px}
+.thumb .ph{position:relative;width:108px;height:108px;border-radius:12px;overflow:hidden;background:var(--surface2)}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .thumb .n{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;font:600 .7rem var(--mono);padding:1px 6px;border-radius:6px}
 .thumb .x{position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:1;cursor:pointer}
 .thumb .mv{display:flex;gap:4px}
-.thumb .mv button{flex:1;border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:8px;padding:4px 0;font-size:.85rem;cursor:pointer}
+.thumb .mv button{flex:1;min-height:36px;border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:8px;padding:4px 0;font-size:.85rem;cursor:pointer}
 .thumb .mv button:disabled{opacity:.3}
+.thumbs .add{width:108px;height:108px;flex-basis:108px}
+.thumb .mv .tn{color:var(--accent);font-size:1.15rem;font-weight:700}
+.turnAll{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+.turnAll button{padding:9px 14px}
 .add{flex:0 0 84px;height:84px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;text-align:center;color:var(--accent);font:700 .78rem var(--body);cursor:pointer;background:transparent}
 .add b{display:block;font-size:1.6rem;line-height:1}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -81,8 +85,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 
 /* segmented presets */
-.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface2);border-radius:12px;padding:4px;gap:4px}
-.seg button{border:0;background:transparent;color:var(--fg);border-radius:9px;padding:10px 4px;font:600 .9rem var(--body);cursor:pointer;display:grid;gap:2px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface2);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;color:var(--fg);border-radius:9px;padding:10px 2px;font:600 .9rem var(--body);cursor:pointer;display:grid;gap:2px}
 .seg button small{font-weight:500;font-size:.72rem;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--accent)}
 
@@ -120,6 +124,7 @@ select,input[type=number]{font:500 .95rem var(--body);padding:10px;border-radius
 .jobTxt small{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
 .jobBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .jobBtns .go{grid-column:1/-1}
+.jobBtns .ghost:disabled{opacity:.45}
 .stop{color:var(--danger)}
 .back{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.85rem}
 .back span{display:flex;align-items:center;gap:8px}
@@ -157,9 +162,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   <section class="card">
     <h2>Styl tisku</h2>
     <div class="seg" id="presets">
-      <button data-p="photo" aria-pressed="true">Fotka<small>odstíny</small></button>
+      <button data-p="photo" aria-pressed="true">Fotka<small>univerzální</small></button>
+      <button data-p="face" aria-pressed="false">Portrét<small>hladká pleť</small></button>
+      <button data-p="dark" aria-pressed="false">Tmavá<small>večer, uvnitř</small></button>
+      <button data-p="land" aria-pressed="false">Krajina<small>hodně detailů</small></button>
       <button data-p="draw" aria-pressed="false">Kresba<small>jemné linky</small></button>
+      <button data-p="comic" aria-pressed="false">Komiks<small>silný kontrast</small></button>
       <button data-p="text" aria-pressed="false">Text<small>ostře</small></button>
+      <button data-p="code" aria-pressed="false">QR kód<small>jen černá</small></button>
     </div>
     <div class="sl"><div class="lab">Sytost tisku <output id="oEnergy">5 / 7</output></div>
       <input type="range" id="energy" min="1" max="7" value="5"><div class="hint"><span>světlejší</span><span>tmavší</span></div></div>
@@ -183,12 +193,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
             <select id="speed"><option value="32">Rychlá</option><option value="48">Normální</option><option value="64">Pomalá</option><option value="96" selected>Nejpomalejší (doporučeno)</option></select></label>
           <label class="fld">Kopie<input type="number" id="copies" min="1" max="20" value="1"></label>
           <label class="fld">Mezera (mm)<input type="number" id="gap" min="0" max="30" value="2"></label>
-          <label class="fld">Vyjetí po tisku (mm)<input type="number" id="tail" min="0" max="40" value="5"></label>
+          <label class="fld">Vyjetí po tisku (mm)<input type="number" id="tail" min="0" max="40" value="12"></label>
         </div>
         <label class="chk"><input type="checkbox" id="auto" checked> Automaticky vyrovnat jas každé fotky</label>
         <label class="chk"><input type="checkbox" id="smooth"> Vyhladit šum fotky (méně zrnité)</label>
         <label class="chk"><input type="checkbox" id="rotate" checked> Široké obrázky otočit na délku pásky</label>
         <label class="chk"><input type="checkbox" id="cut"> Mezi obrázky čára na odstřižení</label>
+        <label class="chk"><input type="checkbox" id="bg" checked> Tisknout i na pozadí (přehrává neslyšný zvuk, může zastavit hudbu)</label>
+        <label class="chk"><input type="checkbox" id="pace" checked> Posílat po částech, aby šel tisk hned zastavit (vypni, když se tisk trhá)</label>
         <label class="chk"><input type="checkbox" id="rle"> Komprimovaný přenos (plynulejší, zkušební)</label>
         <button class="ghost" id="test" disabled>Zkušební proužek sytosti 1–7</button>
         <pre id="log"></pre>
@@ -197,22 +209,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     <div class="save"><button class="ghost" id="save">Uložit nastavení</button><button class="ghost" id="reset">Obnovit výchozí</button></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="imgCard" hidden>
     <h2><span>Obrázky <small id="count"></small></span><button class="clr" id="clear" hidden>Vymazat všechny</button></h2>
     <div class="thumbs" id="thumbs"></div>
-    <div class="pick">
-      <label class="ghost main" for="files">Soubory<small>všechny složky v telefonu</small></label>
-      <label class="ghost" for="gallery">Fotky<small>výběr jako dosud</small></label>
-    </div>
+    <div class="turnAll" id="turnAll" hidden><span>↺ otočí jeden obrázek</span><button class="ghost" id="turnBtn">Otočit všechny</button></div>
     <!-- no "accept" on purpose: with image types Android opens the photo picker, with mixed types it can hide every file -->
-    <input class="file" type="file" id="files" multiple>
-    <input class="file" type="file" id="gallery" accept="image/*" multiple>
   </section>
 </div>
 
+<input class="file" type="file" id="files" multiple>
 <div class="bar"><div class="in">
   <div class="prog"><i id="prog"></i></div>
   <button class="go" id="print" disabled>Nejdřív připoj tiskárnu</button>
+  <div class="jobBtns" id="idleBtns"><button class="ghost" disabled>Pozastavit</button><button class="ghost" disabled>Zrušit tisk</button></div>
   <div id="jobBox" style="display:grid;gap:8px" hidden>
     <div class="jobTxt" id="jobTxt" role="status"></div>
     <div class="back" id="backRow">Navázat o kousek dřív <span><button class="ghost" id="backM" aria-label="Méně">−</button><output id="backV"></output><button class="ghost" id="backP" aria-label="Více">+</button></span></div>
@@ -227,7 +236,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 
 <script>
 const W = 384;
-const VERSION = 'verze 12.1';
+const VERSION = 'verze 13';
 const SVC = 0xae30, WCH = 0xae01, NCH = 0xae02;
 const $ = id => document.getElementById(id);
 const log = m => { $('log').textContent += m + '\n'; $('log').scrollTop = 1e9; };
@@ -274,6 +283,7 @@ function onDrop(e) {
   if (e.target !== dev) return;
   wch = null; flowCtl = false; paused = false;
   setConn('off', 'Připojit tiskárnu'); log('Tiskárna se odpojila.');
+  comeBack();
 }
 
 async function connect(d) {
@@ -297,7 +307,7 @@ async function connect(d) {
       return w;
     })(), 15000);
     if (!d.gatt.connected) throw new Error('spojení hned spadlo');
-    wch = ch;
+    wch = ch; wantConn = true;
     setConn('on', d.name || 'Připojeno'); log('Připojeno: ' + (d.name || 'tiskárna'));
   } catch (e) {
     wch = null; try { d.gatt.disconnect(); } catch (x) {}
@@ -317,7 +327,14 @@ async function choosePrinter() {
   } catch (e) { if (e.name !== 'NotFoundError') log('Připojení selhalo: ' + e.message); }
   choosing = false;
 }
-$('conn').onclick = () => { if (wch) { if (!job) dev.gatt.disconnect(); } else choosePrinter(); };
+$('conn').onclick = () => { if (wch) { if (!job) { wantConn = false; dev.gatt.disconnect(); } } else choosePrinter(); };
+
+// Estimate of printed lines still waiting inside the printer. Without it a whole picture sits in the printer's memory
+// within seconds, and neither Pause nor Cancel has anything left to stop.
+const LEAD = 160;   // lines, 2 cm of paper
+const queue = { lines: 0, at: 0, rate: 24,
+  reset(speed) { this.lines = 0; this.at = performance.now(); this.rate = 2304 / speed * 1.25; },
+  left() { const t = performance.now(); this.lines = Math.max(0, this.lines - (t - this.at) / 1000 * this.rate); this.at = t; return this.lines; } };
 
 // Sends bytes in Bluetooth-sized pieces. `ends` are offsets where a whole command ends: a pause or cancel stops only there.
 // Returns how many bytes went out; onSent(i) is called after every piece.
@@ -338,6 +355,8 @@ async function send(buf, from, ends, onSent) {
       if (paused && wch) paused = false;
       continue;
     }
+    // hidden page: Android may freeze it any moment, so give the printer as much as it takes
+    if (job && job.s.pace && !job.want && !document.hidden && queue.left() > LEAD) { await sleep(40); continue; }
     const part = buf.subarray(i, Math.min(i + chunk, limit));
     try { await wch.writeValueWithoutResponse(part); }
     catch (e) {
@@ -346,7 +365,7 @@ async function send(buf, from, ends, onSent) {
       log('Přenos selhal: ' + e.message);
       wch = null; dev.gatt.disconnect(); setConn('off', 'Připojit tiskárnu'); throw new Lost();
     }
-    i += part.length; onSent(i); n++;
+    i += part.length; onSent(i); n++; queue.left(); queue.lines += part.length / 56;
     if (!flowCtl) await sleep(chunk > 20 ? 10 : 3);
     else if (n % 16 === 0) await sleep(1);
   }
@@ -363,6 +382,42 @@ async function keepAwake(on) {
 }
 document.addEventListener('visibilitychange', () => { if (job && document.visibilityState === 'visible') keepAwake(true); });
 
+/* Printing with the page hidden: Chrome freezes silent hidden pages, but not one that plays sound.
+   So a barely-there tone runs during a print; Android then also shows a notification with pause and play. */
+let tone = null;
+function background(on) {
+  try {
+    if (!on) { if (tone) tone.pause(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none'; return; }
+    if (!tone) {
+      const rate = 8000, n = rate * 10, b = new DataView(new ArrayBuffer(44 + n * 2));
+      const str = (o, t) => [...t].forEach((c, k) => b.setUint8(o + k, c.charCodeAt(0)));
+      str(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+      b.setUint32(24, rate, true); b.setUint32(28, rate * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); str(36, 'data'); b.setUint32(40, n * 2, true);
+      for (let k = 0; k < n; k++) b.setInt16(44 + k * 2, Math.round(40 * Math.sin(2 * Math.PI * 30 * k / rate)), true);
+      tone = new Audio(URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' }))); tone.loop = true;
+    }
+    tone.play().catch(e => log('Tisk na pozadí nejde zapnout: ' + e.message));
+    if ('mediaSession' in navigator) {
+      const m = navigator.mediaSession;
+      m.metadata = new MediaMetadata({ title: 'Tisk na MX06', artist: 'Pozastavit nebo pokračovat' }); m.playbackState = 'playing';
+      m.setActionHandler('pause', () => { if (job && job.state === 'run' && !job.ending) $('jPause').onclick(); m.playbackState = 'paused'; });
+      m.setActionHandler('play', () => { if (job && job.state === 'pause') $('jResume').onclick(); m.playbackState = 'playing'; tone.play().catch(() => {}); });
+    }
+  } catch (e) { log('Tisk na pozadí: ' + e.message); }
+}
+
+/* the printer drops out when the phone sleeps; come back to it without asking */
+let wantConn = false, retrying = false;
+async function comeBack() {
+  if (retrying || job || !dev) return;
+  retrying = true;
+  for (let k = 0; k < 3 && wantConn && !wch && !job && !choosing && !document.hidden; k++) {
+    try { await connect(dev); } catch (e) { await sleep(1500); }
+  }
+  retrying = false;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) comeBack(); });
+
 /* ---------- images ---------- */
 let items = [];
 // the file browser sometimes hands pictures over without a type; recognise them by their first bytes
@@ -374,7 +429,7 @@ async function typed(f) {
     return type ? f.slice(0, f.size, type) : f;
   } catch (e) { return f; }
 }
-$('files').onchange = $('gallery').onchange = async e => { const f = [...e.target.files]; e.target.value = ''; await addFiles(f); };
+$('files').onchange = async e => { const f = [...e.target.files]; e.target.value = ''; await addFiles(f); };
 async function addFiles(files) {
   const bad = [];
   for (const f of files) {
@@ -396,9 +451,12 @@ function render() {
   items.forEach((it, i) => {
     const d = document.createElement('div'); d.className = 'thumb';
     d.innerHTML = `<div class="ph"><img alt=""><span class="n">${i + 1}</span><button class="x" aria-label="Odebrat">✕</button></div>
-      <div class="mv"><button aria-label="Dřív">‹</button><button aria-label="Později">›</button></div>`;
+      <div class="mv"><button aria-label="Dřív">‹</button><button class="tn" aria-label="Otočit o 90 stupňů">↺</button><button aria-label="Později">›</button></div>`;
     d.querySelector('img').src = it.url;
-    const [x, l, r] = d.querySelectorAll('button');
+    const [x, l, o, r] = d.querySelectorAll('button');
+    const now = it.turn ?? autoTurn(it.img, $('rotate').checked);
+    d.querySelector('img').style.transform = `rotate(${now * 90}deg)`;
+    o.onclick = () => { it.turn = (now + 3) % 4; const p = t.scrollLeft; render(); t.scrollLeft = p; };
     l.disabled = i === 0; r.disabled = i === items.length - 1;
     x.onclick = () => { URL.revokeObjectURL(it.url); items.splice(i, 1); render(); };
     l.onclick = () => { [items[i - 1], items[i]] = [items[i], items[i - 1]]; render(); };
@@ -407,13 +465,21 @@ function render() {
   });
   const add = document.createElement('label'); add.className = 'add'; add.htmlFor = 'files';
   add.innerHTML = '<div><b>+</b>Přidat</div>'; t.appendChild(add);
-  $('count').textContent = items.length ? items.length + ' ks' : ''; $('clear').hidden = !items.length;
+  $('count').textContent = items.length ? items.length + ' ks' : ''; $('clear').hidden = $('turnAll').hidden = $('imgCard').hidden = !items.length;
   preview(); refresh();
 }
+
+$('turnBtn').onclick = () => { items.forEach(it => { it.turn = ((it.turn ?? autoTurn(it.img, $('rotate').checked)) + 3) % 4; }); render(); };
+$('rotate').addEventListener('change', () => { items.forEach(it => { delete it.turn; }); render(); });
 
 /* ---------- presets ---------- */
 const PRESETS = {
   photo: { mode: 'fs', local: 70, sharp: 60, gamma: 10, contrast: 5, bright: 0, smooth: false, auto: true },
+  face:  { mode: 'fs', local: 35, sharp: 40, gamma: 12, contrast: 0, bright: 8, smooth: true, auto: true },
+  dark:  { mode: 'fs', local: 80, sharp: 60, gamma: 15, contrast: 5, bright: 14, smooth: true, auto: true },
+  land:  { mode: 'fs', local: 100, sharp: 100, gamma: 10, contrast: 10, bright: 0, smooth: false, auto: true },
+  comic: { mode: 'atkinson', local: 45, sharp: 110, gamma: 10, contrast: 55, bright: 5, smooth: false, auto: true },
+  code:  { mode: 'threshold', local: 0, sharp: 0, gamma: 10, contrast: 40, bright: 0, smooth: false, auto: false },
   draw:  { mode: 'atkinson', local: 30, sharp: 80, gamma: 10, contrast: 30, bright: 0, smooth: false, auto: false },
   text:  { mode: 'threshold', local: 0, sharp: 80, gamma: 10, contrast: 40, bright: 0, smooth: false, auto: false },
 };
@@ -431,22 +497,24 @@ function settings() {
   return {
     mode: $('mode').value, local: +$('local').value, smooth: $('smooth').checked, auto: $('auto').checked, sharp: +$('sharp').value, gamma: +$('gamma').value / 10,
     bright: +$('bright').value, contrast: +$('contrast').value,
-    rotate: $('rotate').checked, cut: $('cut').checked, rle: $('rle').checked,
+    rotate: $('rotate').checked, cut: $('cut').checked, rle: $('rle').checked, bg: $('bg').checked, pace: $('pace').checked,
     tail: Math.max(0, Math.min(40, +$('tail').value || 0)), gap: Math.max(0, Math.min(30, +$('gap').value || 0)), copies: Math.max(1, Math.min(20, +$('copies').value || 1)),
-    energy: ENERGY[+$('energy').value], ink: INK[+$('energy').value], strips: +$('strips').value, speed: +$('speed').value, text: preset === 'text'
+    energy: ENERGY[+$('energy').value], ink: INK[+$('energy').value], strips: +$('strips').value, speed: +$('speed').value, text: preset === 'text' || preset === 'code'
   };
 }
 
 /* ---------- image processing ---------- */
 // Resize + rotate + greyscale is the slow part and doesn't depend on the sliders, so it is cached per image
 const grayCache = new WeakMap();
-function baseGray(img, rotate, n = 1) {
+const autoTurn = (img, rotate) => rotate && (img.naturalWidth || img.width) > (img.naturalHeight || img.height) ? 1 : 0;
+// turn = quarter turns clockwise
+function baseGray(img, turn, n = 1) {
   const W = 384 * n;
-  const key = (rotate ? 'r' : 'n') + n;
+  const key = 't' + turn + '/' + n;
   let c = grayCache.get(img);
   if (c && c[key]) return c[key];
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
-  const rot = rotate && iw > ih;
+  const rot = turn % 2 === 1;
   const h = Math.max(1, Math.round((rot ? iw : ih) * W / (rot ? ih : iw)));
   // halve in steps so detail survives the big downscale
   let src = img, sw = iw, sh = ih;
@@ -459,8 +527,9 @@ function baseGray(img, rotate, n = 1) {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = h;
   const g = cv.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high';
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, h);
-  if (rot) { g.translate(W, 0); g.rotate(Math.PI / 2); g.drawImage(src, 0, 0, h, W); }
-  else g.drawImage(src, 0, 0, W, h);
+  g.translate(W / 2, h / 2); g.rotate(turn * Math.PI / 2);
+  if (rot) g.drawImage(src, -h / 2, -W / 2, h, W); else g.drawImage(src, -W / 2, -h / 2, W, h);
+  g.setTransform(1, 0, 0, 1, 0, 0);
   const px = g.getImageData(0, 0, W, h).data;
   const gray = new Uint8Array(W * h);
   for (let i = 0; i < W * h; i++) gray[i] = Math.round(0.299 * px[i*4] + 0.587 * px[i*4+1] + 0.114 * px[i*4+2]);
@@ -479,9 +548,9 @@ function autoTone(gray) {
   return Float32Array.from({ length: 256 }, (_, v) => 255 * Math.pow(Math.min(1, Math.max(0, (v - lo) / (hi - lo))), g));
 }
 
-function processImage(img, s) {
+function processImage(img, s, turn) {
   const W = 384 * (s.strips || 1);
-  const { h, gray } = baseGray(img, s.rotate, s.strips || 1);
+  const { h, gray } = baseGray(img, turn ?? autoTurn(img, s.rotate), s.strips || 1);
 
   // tone curve: contrast, brightness, then gamma to offset dot gain on thermal paper
   const lut = new Float32Array(256), au = s.auto ? autoTone(gray) : null;
@@ -610,7 +679,7 @@ function preview() {
       await new Promise(r => requestAnimationFrame(r));
       if (run !== pvRun) return;                       // settings changed again, start over
       let p;
-      try { p = processImage(items[i].img, s); }
+      try { p = processImage(items[i].img, s, items[i].turn); }
       catch (e) { $('paperInfo').textContent = 'Náhled se nepovedl: ' + e.message; log('Náhled: ' + e.message); return; }
       const parts = splitStrips(p);
       parts.forEach((q, k) => {
@@ -628,7 +697,7 @@ function preview() {
 
 function refresh() {
   const b = $('print'), n = items.length;
-  b.hidden = !!job; $('jobBox').hidden = !job;
+  b.hidden = $('idleBtns').hidden = !!job; $('jobBox').hidden = !job;
   b.disabled = !wch || !n;
   b.textContent = !wch ? 'Nejdřív připoj tiskárnu' : !n ? 'Přidej obrázky' : `Vytisknout ${n === 1 ? 'obrázek' : n < 5 ? n + ' obrázky' : n + ' obrázků'}`;
   $('test').disabled = !!job || !wch;
@@ -636,12 +705,12 @@ function refresh() {
   const st = job.state, run = st === 'run', lost = st === 'lost', where = `${Math.min(job.i + 1, job.parts.length)}/${job.parts.length}`;
   const [t, sub] = job.want === 'cancel' ? ['Ruším tisk…', 'Tiskárna ještě dojede to, co už má v paměti.']
     : run && job.want ? ['Pozastavuji…', 'Tiskárna ještě dojede to, co už má v paměti.']
-    : run ? [`Tisknu ${where}`, 'Nech displej zapnutý a aplikaci otevřenou.']
+    : run ? [`Tisknu ${where}`, job.ending ? 'Dojíždí poslední kousek.' : 'Nejjistější je nechat displej zapnutý.']
     : lost ? [`Tiskárna se odpojila (${where})`, job.held ? 'Připojím se znovu a počkám, až dáš Pokračovat.' : 'Zapni ji. Připojím se znovu a tisk sám naváže.']
     : [`Pozastaveno (${where})`, 'Můžeš pokračovat, nebo tisk zrušit.'];
   $('jobTxt').firstChild ? 0 : $('jobTxt').append('', document.createElement('small'));
   $('jobTxt').firstChild.data = t; $('jobTxt').lastChild.textContent = sub;
-  $('jPause').hidden = !run; $('jPause').disabled = !!job.want; $('jCancel').disabled = job.want === 'cancel';
+  $('jPause').hidden = !run; $('jPause').disabled = !!job.want || !!job.ending; $('jCancel').disabled = job.want === 'cancel' || !!job.ending;
   $('jResume').hidden = run; $('jResume').textContent = lost ? 'Připojit ručně' : 'Pokračovat';
   $('jAgain').hidden = run; $('backRow').hidden = run;
   $('jAgain').setAttribute('aria-pressed', !!job.again); $('jAgain').textContent = job.again ? '✓ Obrázek znovu' : 'Obrázek znovu';
@@ -696,7 +765,7 @@ function rewind() {
 
 async function reconnect() {
   while (!wch && job.want !== 'cancel') {
-    if (!choosing && document.visibilityState === 'visible') { try { await connect(dev); } catch (e) {} }
+    if (!choosing && !retrying) { try { await connect(dev); } catch (e) {} }
     for (let k = 0; k < 20 && !wch && job.want !== 'cancel'; k++) await sleep(100);
   }
 }
@@ -705,7 +774,7 @@ async function startJob(parts, s) {
   if (job || !parts.length) return;
   parts[parts.length - 1].after.push(C.space(Math.round(s.tail * 8)), C.state());
   job = { parts, s, i: 0, y: 0, state: 'run', want: null, back: 0, again: false, fresh: true };
-  refresh(); progress(); await keepAwake(true);
+  queue.reset(s.speed); refresh(); progress(); background(s.bg); await keepAwake(true);
   let st = null, off = 0, lastI = -1, held = false, midPicture = false;
   try {
     while (job.i < parts.length) {
@@ -726,7 +795,7 @@ async function startJob(parts, s) {
         job.state = 'lost'; job.fresh = true; st = null; if (!held && !job.back) job.back = 2;
         refresh(); await reconnect();
         if (job.want === 'cancel') break;
-        rewind(); job.state = 'run';
+        rewind(); job.state = 'run'; queue.reset(s.speed);
         if (held) { held = job.held = false; job.want = 'pause'; continue; }   // the user had paused it, so wait for their tap
         job.want = null; log('Navazuji v tisku.');
       }
@@ -744,9 +813,14 @@ async function startJob(parts, s) {
       job.want = null;
       if (wch) { const end = Uint8Array.from([...(midPicture ? C.latticeEnd() : []), ...C.space(Math.round(s.tail * 8)), ...C.state()]); try { await send(end, 0, [end.length], () => {}); } catch (e) {} }
       log('Tisk zrušen.'); $('prog').style.width = '0';
-    } else { log('Hotovo.'); $('prog').style.width = '100%'; }
+    } else {
+      // everything is sent; stay on screen until the paper stops
+      $('prog').style.width = '100%'; job.ending = true; refresh();
+      for (let k = 0; k < 150 && s.pace && wch && queue.left() > 0; k++) await sleep(100);
+      log('Hotovo.');
+    }
   } catch (e) { log('Tisk selhal: ' + e.message); alert('Tisk selhal: ' + e.message); }
-  job = null; refresh(); await keepAwake(false);
+  job = null; background(false); refresh(); await keepAwake(false);
 }
 
 $('jPause').onclick = () => { if (job && !job.want) { job.want = 'pause'; refresh(); } };
@@ -760,7 +834,7 @@ addEventListener('beforeunload', e => { if (job) { e.preventDefault(); e.returnV
 $('print').onclick = () => {
   const s = settings(), parts = [], gapDots = Math.round(s.gap * 8);
   try {
-    const one = items.flatMap(it => splitStrips(processImage(it.img, s)));
+    const one = items.flatMap(it => splitStrips(processImage(it.img, s, it.turn)));
     for (let c = 0; c < s.copies; c++) one.forEach(p => parts.push({ h: p.h, bits: p.bits, after: [] }));
   } catch (e) { alert('Obrázky se nepovedlo připravit: ' + e.message); return; }
   parts.slice(0, -1).forEach(p => {
@@ -796,8 +870,8 @@ function labels() {
   ['input', 'change'].forEach(ev => $(id).addEventListener(ev, () => { labels(); preview(); })));
 
 /* settings the user saves with the button; every start begins with them */
-const KEYS = ['auto','local','smooth','strips','energy','bright','contrast','sharp','gamma','mode','speed','gap','tail','rotate','cut','rle'];
-const STORE = 'mx06v12';
+const KEYS = ['bg','pace','auto','local','smooth','strips','energy','bright','contrast','sharp','gamma','mode','speed','gap','tail','rotate','cut','rle'];
+const STORE = 'mx06v13';
 const snap = () => { const o = { preset }; KEYS.forEach(k => { const el = $(k); o[k] = el.type === 'checkbox' ? el.checked : el.value; }); return o; };
 function applySettings(o) {
   KEYS.forEach(k => { if (k in o) { const el = $(k); if (el.type === 'checkbox') el.checked = o[k]; else el.value = o[k]; } });
@@ -811,7 +885,9 @@ function saveState() {
   $('save').textContent = same ? '✓ Uloženo' : 'Uložit nastavení'; $('save').classList.toggle('dirty', !same);
 }
 {
-  const mine = read(STORE), old = read('mx06v11') || {};
+  const v12 = read('mx06v12'), old = read('mx06v11') || {};
+  if (v12 && +v12.tail < 12) v12.tail = '12';   // 5 mm turned out to end under the tear edge
+  const mine = read(STORE) || v12;
   if (mine) applySettings(mine);
   else { delete old.gap; applySettings(old); }   // settings kept by version 11, with the new 2 mm gap
   savedSnap = mine ? JSON.stringify(snap()) : '';
