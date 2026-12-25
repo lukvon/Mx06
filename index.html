@@ -95,6 +95,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .sl .lab{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
 .sl output{font:500 .8rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .sl .hint{font-size:.75rem;color:var(--muted);display:flex;justify-content:space-between}
+.rng{display:flex;align-items:center;gap:10px}
+.rng button{flex:0 0 42px;height:40px;border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:10px;font:600 1.15rem var(--body);cursor:pointer;touch-action:manipulation}
+.trk{flex:1;min-width:0;padding:6px 0;touch-action:pan-y}
+/* on a touch screen the native slider jumps at the first touch; the script moves it only on a clear sideways drag */
+@media (pointer:coarse){.trk input{pointer-events:none}}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:var(--line)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.3)}
@@ -159,7 +164,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   </div>
 
 
-  <section class="card">
+  <section class="card" id="setCard">
     <h2>Styl tisku</h2>
     <div class="seg" id="presets">
       <button data-p="photo" aria-pressed="true">Fotka<small>univerzální</small></button>
@@ -172,20 +177,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       <button data-p="code" aria-pressed="false">QR kód<small>jen černá</small></button>
     </div>
     <div class="sl"><div class="lab">Sytost tisku <output id="oEnergy">5 / 7</output></div>
-      <input type="range" id="energy" min="1" max="7" value="5"><div class="hint"><span>světlejší</span><span>tmavší</span></div></div>
-    <label class="fld">Velikost a rozlišení
-      <select id="strips"><option value="1" selected>1 pruh · 48 mm · 384 bodů</option><option value="2">2 pruhy vedle sebe · 96 mm · 768 bodů</option><option value="3">3 pruhy vedle sebe · 144 mm · 1152 bodů</option></select>
-      <span class="hintx">Víc pruhů = 2–3× ostřejší obrázek. Vytisknou se za sebou a slepíš je k sobě podélně.</span></label>
-    <div class="sl"><div class="lab">Prokreslení detailů <output id="oLocal">50</output></div><input type="range" id="local" min="0" max="100" value="70"><div class="hint"><span>přirozeně</span><span>jako Fun Print a víc</span></div></div>
-    <div class="sl"><div class="lab">Jas <output id="oBright">0</output></div><input type="range" id="bright" min="-80" max="80" value="0"></div>
-    <div class="sl"><div class="lab">Kontrast <output id="oContrast">0</output></div><input type="range" id="contrast" min="-60" max="80" value="5"></div>
+      <div class="rng"><button type="button" aria-label="Ubrat">−</button><div class="trk"><input type="range" id="energy" min="1" max="7" value="5"></div><button type="button" aria-label="Přidat">+</button></div><div class="hint"><span>světlejší</span><span>tmavší</span></div></div>
+    <input type="hidden" id="strips" value="1">
+    <div class="sl"><div class="lab">Prokreslení detailů <output id="oLocal">50</output></div><div class="rng"><button type="button" aria-label="Ubrat">−</button><div class="trk"><input type="range" id="local" min="0" max="100" value="70"></div><button type="button" aria-label="Přidat">+</button></div><div class="hint"><span>přirozeně</span><span>jako Fun Print a víc</span></div></div>
+    <div class="sl"><div class="lab">Jas <output id="oBright">0</output></div><div class="rng"><button type="button" aria-label="Ubrat">−</button><div class="trk"><input type="range" id="bright" min="-80" max="80" value="0"></div><button type="button" aria-label="Přidat">+</button></div></div>
+    <div class="sl"><div class="lab">Kontrast <output id="oContrast">0</output></div><div class="rng"><button type="button" aria-label="Ubrat">−</button><div class="trk"><input type="range" id="contrast" min="-60" max="80" value="5"></div><button type="button" aria-label="Přidat">+</button></div></div>
 
     <details>
       <summary>Další nastavení</summary>
       <div class="adv">
         <div class="sl"><div class="lab">Kompenzace rozpíjení <output id="oGamma">1.0</output></div>
-          <input type="range" id="gamma" min="10" max="25" value="10"><div class="hint"><span>vypnuto</span><span>světlejší stíny</span></div></div>
-        <div class="sl"><div class="lab">Doostření <output id="oSharp">50</output></div><input type="range" id="sharp" min="0" max="150" value="60"></div>
+          <div class="rng"><button type="button" aria-label="Ubrat">−</button><div class="trk"><input type="range" id="gamma" min="10" max="25" value="10"></div><button type="button" aria-label="Přidat">+</button></div><div class="hint"><span>vypnuto</span><span>světlejší stíny</span></div></div>
+        <div class="sl"><div class="lab">Doostření <output id="oSharp">50</output></div><div class="rng"><button type="button" aria-label="Ubrat">−</button><div class="trk"><input type="range" id="sharp" min="0" max="150" value="60"></div><button type="button" aria-label="Přidat">+</button></div></div>
         <div class="two">
           <label class="fld">Rastr
             <select id="mode"><option value="fs" selected>Plný (Floyd–Steinberg)</option><option value="atkinson">Ostrý, světlejší (Atkinson)</option><option value="threshold">Bez rastru</option></select></label>
@@ -236,7 +239,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 
 <script>
 const W = 384;
-const VERSION = 'verze 13';
+const VERSION = 'verze 14';
 const SVC = 0xae30, WCH = 0xae01, NCH = 0xae02;
 const $ = id => document.getElementById(id);
 const log = m => { $('log').textContent += m + '\n'; $('log').scrollTop = 1e9; };
@@ -429,6 +432,19 @@ async function typed(f) {
     return type ? f.slice(0, f.size, type) : f;
   } catch (e) { return f; }
 }
+// Opens Android's file browser directly. A plain file field first asks "camera, video or files", so it is only the fallback.
+document.addEventListener('click', async e => {
+  if (!e.target.closest('label[for="files"]') || !window.showOpenFilePicker) return;
+  e.preventDefault();
+  let hs;
+  try {
+    hs = await showOpenFilePicker({ multiple: true, types: [{ description: 'Obrázky', accept: { 'image/*': ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp'] } }] });
+  } catch (x) { if (x.name !== 'AbortError') { log('Výběr souborů: ' + x.message); $('files').click(); } return; }
+  const got = [], bad = [];
+  for (const h of hs) { try { got.push(await h.getFile()); } catch (x) { bad.push(h.name); } }
+  await addFiles(got);
+  if (bad.length) alert('Tyhle soubory se nepovedlo otevřít:\n' + bad.join('\n'));
+});
 $('files').onchange = async e => { const f = [...e.target.files]; e.target.value = ''; await addFiles(f); };
 async function addFiles(files) {
   const bad = [];
@@ -869,8 +885,37 @@ function labels() {
 ['energy','bright','contrast','sharp','gamma','mode','speed','copies','gap','tail','rotate','cut','rle','strips','smooth','local','auto'].forEach(id =>
   ['input', 'change'].forEach(ev => $(id).addEventListener(ev, () => { labels(); preview(); })));
 
+document.querySelectorAll('.rng').forEach(r => {
+  const el = r.querySelector('input'), trk = r.querySelector('.trk'), [less, more] = r.querySelectorAll('button');
+  const lo = +el.min, hi = +el.max, step = hi - lo > 20 ? 5 : 1;
+  const set = v => { v = Math.max(lo, Math.min(hi, Math.round(v))); if (v !== +el.value) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } };
+  less.onclick = () => set(+el.value - step); more.onclick = () => set(+el.value + step);
+  let d = null;
+  trk.addEventListener('pointerdown', e => { d = e.pointerType === 'touch' && e.isPrimary ? { x: e.clientX, y: e.clientY, v: +el.value, on: false } : null; });
+  trk.addEventListener('pointermove', e => {
+    if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { d = null; return; }
+      if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      d.on = true; d.x = e.clientX; trk.setPointerCapture(e.pointerId); return;
+    }
+    set(d.v + (e.clientX - d.x) / (trk.clientWidth - 24) * (hi - lo));
+  });
+  ['pointerup', 'pointercancel'].forEach(t => trk.addEventListener(t, () => { d = null; }));
+});
+
+// a tap that lands while the page is still moving is meant to stop it, not to press something
+let scrolledAt = 0, downAt = 0, touchScroll = false;
+addEventListener('touchmove', () => { touchScroll = true; }, { passive: true });
+addEventListener('touchstart', () => { downAt = performance.now(); touchScroll = false; }, { passive: true, capture: true });
+addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
+$('setCard').addEventListener('click', e => {
+  if (e.pointerType === 'touch' && (downAt - scrolledAt < 120 && scrolledAt > 0 || touchScroll && scrolledAt > downAt)) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+
 /* settings the user saves with the button; every start begins with them */
-const KEYS = ['bg','pace','auto','local','smooth','strips','energy','bright','contrast','sharp','gamma','mode','speed','gap','tail','rotate','cut','rle'];
+const KEYS = ['bg','pace','auto','local','smooth','energy','bright','contrast','sharp','gamma','mode','speed','gap','tail','rotate','cut','rle'];
 const STORE = 'mx06v13';
 const snap = () => { const o = { preset }; KEYS.forEach(k => { const el = $(k); o[k] = el.type === 'checkbox' ? el.checked : el.value; }); return o; };
 function applySettings(o) {
